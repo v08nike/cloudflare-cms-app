@@ -6,6 +6,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 
 An edge-oriented content management application built with Next.js and Cloudflare's serverless infrastructure. The project explores modern content management architecture, distributed data storage, edge computing, and efficient content delivery.
+
 ---
 
 ## Table of Contents
