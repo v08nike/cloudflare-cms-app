@@ -1,68 +1,204 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`c3`](https://developers.cloudflare.com/pages/get-started/c3).
+# Cloudflare CMS App
+
+A Next.js-based content management application designed for deployment on the Cloudflare edge platform. The project provides a foundation for building scalable, high-performance web applications with edge computing, distributed storage, and serverless infrastructure.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Full-stack application framework |
+| React | User interface development |
+| TypeScript | Type-safe application development, if enabled |
+| Cloudflare Pages | Application hosting and deployment |
+| Cloudflare Workers | Edge computing and serverless execution |
+| Cloudflare KV | Distributed key-value storage |
+| Wrangler | Local development and deployment CLI |
+| Cloudflare Bindings | Platform resource integration |
+
+## Architecture Overview
+
+The following diagram illustrates the intended application architecture.
+
+```mermaid
+flowchart TD
+    A[Client Browser] --> B[Cloudflare Edge Network]
+    B --> C[Next.js Application]
+    C --> D[Frontend Components]
+    C --> E[API Routes]
+    E --> F[Cloudflare Runtime]
+    F --> G[Cloudflare KV]
+    F --> H[Platform Bindings]
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm, Yarn, pnpm, or Bun
+- Cloudflare account for deployment
+- Wrangler CLI
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Start Development Server
 
 ```bash
 npm run dev
-# or
+```
+
+Alternatively, use your preferred package manager:
+
+```bash
 yarn dev
-# or
 pnpm dev
-# or
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to access the application.
 
-## Cloudflare integration
+## Available Commands
 
-Besides the `dev` script mentioned above `c3` has added a few extra scripts that allow you to integrate the application with the [Cloudflare Pages](https://pages.cloudflare.com/) environment, these are:
-  - `pages:build` to build the application for Pages using the [`@cloudflare/next-on-pages`](https://github.com/cloudflare/next-on-pages) CLI
-  - `preview` to locally preview your Pages application using the [Wrangler](https://developers.cloudflare.com/workers/wrangler/) CLI
-  - `deploy` to deploy your Pages application using the [Wrangler](https://developers.cloudflare.com/workers/wrangler/) CLI
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Next.js development server |
+| `npm run pages:build` | Build the application for Cloudflare Pages |
+| `npm run preview` | Preview the application in the Cloudflare runtime |
+| `npm run deploy` | Deploy the application to Cloudflare Pages |
+| `npm run cf-typegen` | Generate Cloudflare environment type definitions |
 
-> __Note:__ while the `dev` script is optimal for local development you should preview your Pages application as well (periodically or before deployments) in order to make sure that it can properly work in the Pages environment (for more details see the [`@cloudflare/next-on-pages` recommended workflow](https://github.com/cloudflare/next-on-pages/blob/main/internal-packages/next-dev/README.md#recommended-development-workflow))
+## Cloudflare Integration
 
-### Bindings
+The project was initialized using Cloudflare's Create Cloudflare CLI (`c3`) and integrates with Cloudflare Pages through the `@cloudflare/next-on-pages` adapter.
 
-Cloudflare [Bindings](https://developers.cloudflare.com/pages/functions/bindings/) are what allows you to interact with resources available in the Cloudflare Platform.
+### Build
 
-You can use bindings during development, when previewing locally your application and of course in the deployed application:
+Generate the application build for the Cloudflare Pages environment.
 
-- To use bindings in dev mode you need to define them in the `next.config.js` file under `setupDevBindings`, this mode uses the `next-dev` `@cloudflare/next-on-pages` submodule. For more details see its [documentation](https://github.com/cloudflare/next-on-pages/blob/05b6256/internal-packages/next-dev/README.md).
+```bash
+npm run pages:build
+```
 
-- To use bindings in the preview mode you need to add them to the `pages:preview` script accordingly to the `wrangler pages dev` command. For more details see its [documentation](https://developers.cloudflare.com/workers/wrangler/commands/#dev-1) or the [Pages Bindings documentation](https://developers.cloudflare.com/pages/functions/bindings/).
+### Local Preview
 
-- To use bindings in the deployed application you will need to configure them in the Cloudflare [dashboard](https://dash.cloudflare.com/). For more details see the  [Pages Bindings documentation](https://developers.cloudflare.com/pages/functions/bindings/).
+Validate application behavior within the Cloudflare runtime before deployment.
 
-#### KV Example
+```bash
+npm run preview
+```
 
-`c3` has added for you an example showing how you can use a KV binding.
+### Deployment
 
-In order to enable the example:
-- Search for javascript/typescript lines containing the following comment:
-  ```ts
-  // KV Example:
-  ```
-  and uncomment the commented lines below it.
-- Do the same in the `wrangler.toml` file, where
-  the comment is:
-  ```
-  # KV Example:
-  ```
-- If you're using TypeScript run the `cf-typegen` script to update the `env.d.ts` file:
-  ```bash
-  npm run cf-typegen
-  # or
-  yarn cf-typegen
-  # or
-  pnpm cf-typegen
-  # or
-  bun cf-typegen
-  ```
+Deploy the application using Wrangler.
 
-After doing this you can run the `dev` or `preview` script and visit the `/api/hello` route to see the example in action.
+```bash
+npm run deploy
+```
 
-Finally, if you also want to see the example work in the deployed application make sure to add a `MY_KV_NAMESPACE` binding to your Pages application in its [dashboard kv bindings settings section](https://dash.cloudflare.com/?to=/:account/pages/view/:pages-project/settings/functions#kv_namespace_bindings_section). After having configured it make sure to re-deploy your application.
+## Environment and Resource Bindings
+
+Cloudflare Bindings provide application-level access to resources available within the Cloudflare platform.
+
+| Environment | Configuration |
+|---|---|
+| Local Development | `setupDevBindings` in `next.config.js` |
+| Local Preview | Wrangler configuration and preview command |
+| Production | Cloudflare Dashboard |
+
+Bindings allow the application to access Cloudflare services without exposing sensitive credentials directly in the source code.
+
+## Cloudflare KV Integration
+
+Cloudflare KV provides distributed key-value storage suitable for application configuration, cached content, and other read-intensive workloads.
+
+### Configuration
+
+1. Locate the following comments in the JavaScript or TypeScript source files:
+
+```ts
+// KV Example:
+```
+
+2. Uncomment the corresponding implementation.
+
+3. Locate and enable the KV configuration in `wrangler.toml`.
+
+4. Generate TypeScript environment definitions if applicable:
+
+```bash
+npm run cf-typegen
+```
+
+5. Start the development or preview server.
+
+6. Access the example API endpoint:
+
+```text
+http://localhost:3000/api/hello
+```
+
+### Production Configuration
+
+Configure the `MY_KV_NAMESPACE` binding in the Cloudflare Dashboard under the Pages application's settings.
+
+Redeploy the application after updating the binding configuration.
+
+## Development Workflow
+
+```mermaid
+flowchart LR
+    A[Local Development] --> B[Implementation]
+    B --> C[Application Build]
+    C --> D[Cloudflare Preview]
+    D --> E{Validation}
+    E -->|Passed| F[Deployment]
+    E -->|Failed| B
+    F --> G[Production Monitoring]
+```
+
+## Engineering Objectives
+
+- Modular and maintainable application architecture
+- Edge-based application execution
+- Efficient resource utilization
+- Secure environment configuration
+- Scalable content delivery
+- Reliable API integration
+- Consistent development and production environments
+
+## Security Considerations
+
+- Store sensitive credentials using environment variables or Cloudflare Secrets.
+- Avoid committing API keys and authentication tokens.
+- Validate incoming API requests.
+- Configure appropriate access controls for platform resources.
+- Review dependencies regularly for security vulnerabilities.
+
+## Future Enhancements
+
+- Content management dashboard
+- Role-based access control
+- Media storage using Cloudflare R2
+- Automated cache invalidation
+- Database integration using Cloudflare D1
+- Automated testing and CI/CD
+- Application monitoring and analytics
+- Content versioning and publishing workflows
+
+## Documentation
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Cloudflare Pages](https://developers.cloudflare.com/pages/)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/)
+- [Cloudflare KV](https://developers.cloudflare.com/kv/)
+- [Cloudflare Bindings](https://developers.cloudflare.com/pages/functions/bindings/)
+- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/)
+- [Next.js on Cloudflare Pages Adapter](https://github.com/cloudflare/next-on-pages)
+
+## Contributions
+
+Technical discussions, bug reports, feature requests, and improvement suggestions are welcome through GitHub Issues and Discussions.
